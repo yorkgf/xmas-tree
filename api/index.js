@@ -1,5 +1,5 @@
 import { createApp } from './src/app.js';
-import { connectDb } from './src/db.js';
+import { closeDb, connectDb } from './src/db.js';
 import { config } from './src/config.js';
 
 const app = createApp();
@@ -16,8 +16,7 @@ const shutdown = async (signal) => {
   console.log(`[${signal}] 正在关闭…`);
   server.close();
   try {
-    const c = await connectDb();
-    await c.close();
+    await closeDb();
   } catch { /* ignore */ }
   process.exit(0);
 };

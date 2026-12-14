@@ -39,7 +39,8 @@
 
 **日常操作**
 - 清理照片：直接删 `xmas.photos` 里的文档（API 刻意不提供删除接口）
-- 上限：300 张 / 单张 4MB / 每 IP 300 次每 15 分钟。扩容：改 `api/src/config.js` 的 `limits`，重跑 `api/build-zip.sh`，控制台重新上传 zip
+- 上限：300 张 / 单张 4MB / 读每 IP 5000 次、上传每 IP 40 次每 15 分钟。扩容：改 `api/src/config.js` 的 `limits`，重跑 `api/build-zip.sh`，控制台重新上传 zip
+- 接口拆分：`GET /api/photos` 仅返回元数据列表（避开 SCF 6MB 单次响应上限），`GET /api/photos/:id` 返回单张强缓存二进制图片，`POST /api/photos` 上传照片
 - 后端部署步骤：见 `api/DEPLOY.md`
 - `MONGO_URI` 只配在 SCF 控制台环境变量（内网 `10.0.16.11`），永远不进 git
 

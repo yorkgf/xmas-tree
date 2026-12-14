@@ -36,3 +36,11 @@ export async function getPhotos() {
   const c = await connectDb();
   return c.db(config.dbName).collection(config.collection);
 }
+
+export async function closeDb() {
+  if (!client) return;
+  const c = client;
+  client = null;
+  connecting = null;
+  await c.close();
+}

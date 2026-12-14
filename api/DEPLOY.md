@@ -1,7 +1,7 @@
 # 圣诞卡照片墙 API 部署指南（SCF Web 函数）
 
 前端页面：`my-static-site` 仓库的 `christmas/index.html`（EdgeOne Pages 自动部署）。
-本服务只做照片持久化：`GET/POST /api/photos`，数据落在轻量服务器 MongoDB 的 `xmas.photos`。
+本服务只做照片持久化：`GET /api/photos`（元数据列表）、`GET /api/photos/:id`（单张二进制图）、`POST /api/photos`（上传），数据落在轻量服务器 MongoDB 的 `xmas.photos`。
 
 ## 控制台部署（默认路径，约 5 分钟）
 

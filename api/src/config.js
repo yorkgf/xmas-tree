@@ -7,6 +7,20 @@ function requireEnv(name) {
   process.exit(1);
 }
 
+const DEFAULT_CORS_ORIGINS = [
+  'https://syllabus.fenggao-digital-garden.online',
+  'https://fenggao-digital-garden.online',
+];
+
+function parseCorsOrigins() {
+  const raw = (process.env.CORS_ORIGINS || '').trim();
+  if (!raw) return DEFAULT_CORS_ORIGINS;
+  return raw
+    .split(',')
+    .map((s) => s.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+}
+
 export const config = {
   port: Number(process.env.PORT) || 9000,
 
@@ -15,13 +29,18 @@ export const config = {
   dbName: (process.env.DB_NAME || 'xmas').trim(),
   collection: (process.env.COLLECTION || 'photos').trim(),
 
+  corsOrigins: parseCorsOrigins(),
+
   limits: {
-    // 单张照片 dataURL 文本上限（客户端已压到 ≤1280px JPEG，约 0.2~0.8MB）
+    // 单张照片 dataURL 文本上限（客户端已压到 ≤960px JPEG，约 0.08~0.3MB）
     maxPhotoChars: 4_000_000,
     // 照片墙总量上限，防滥用；满了之后拒绝新上传（要扩容改这里重新部署）
     maxPhotos: 300,
-    // 限流：每 IP 15 分钟窗口
+    // 限流窗口：15 分钟
     rateWindowMs: 15 * 60 * 1000,
-    rateMax: 300,
+    // 读接口限流：单 IP 15 分钟（教室同出口 IP 多人并发拉单张图，需足够宽裕）
+    readRateMax: 5000,
+    // 写接口限流：单 IP 15 分钟最多上传 40 张，防刷爆照片墙
+    writeRateMax: 40,
   },
 };
